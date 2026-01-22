@@ -51,6 +51,11 @@ def parse_args(only_default_values=False):
     parser.add_argument('-o', "--output", help="if provided, will write the events in a DAT file in the corresponding path")
     parser.add_argument('-fps', '--override_fps', default=0, type=float,
                         help="if positive, overrides the framerate of the input video. Useful for slow motion videos.")
+    parser.add_argument('--max_frames', default=15, type=int,
+                    help="determines the number of frames that the event sim runs for.")
+    parser.add_argument('--pause_probability', default=0, type=float,
+                help="probability of a pause in the event sim")
+    
 
     simulator_options = parser.add_argument_group('Simulator parameters')
     simulator_options.add_argument("--Cp", default="0.15", type=float,
@@ -77,11 +82,13 @@ def main(args):
     [height, width] = [-1, -1] if args.height_width is None else args.height_width
     path = args.path
     crop_image = args.crop_image
+    max_frames = args.max_frames
+    pause_probability = args.pause_probability
     assert os.path.exists(path), f"{path} doesn't exist!"
     assert os.path.isfile(path), f"{path} is not a file"
     start = time.time()
     if os.path.splitext(path)[1] in [".jpg", ".JPG", ".png", ".PNG"]:
-        image_stream = PlanarMotionStream(path, height, width, crop_image)
+        image_stream = PlanarMotionStream(path, height, width, max_frames=max_frames, crop_image = crop_image, pause_probability=pause_probability)
     else:
         image_stream = TimedVideoStream(path, height, width, override_fps=args.override_fps)
 
