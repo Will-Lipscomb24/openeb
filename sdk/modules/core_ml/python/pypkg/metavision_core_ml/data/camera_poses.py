@@ -281,7 +281,7 @@ def get_grid(height, width):
     return xy
 
 
-def generate_smooth_signal(num_signals, num_samples, min_speed=1e-4, max_speed=1e-1):
+def generate_smooth_signal(num_signals, num_samples, min_speed=1e-2, max_speed=1):
     """
     Generates a smooth signal
 
@@ -308,6 +308,7 @@ def generate_smooth_signal(num_signals, num_samples, min_speed=1e-4, max_speed=1
     test = (test + 1) / 2
     samples *= test
     return samples.astype(DTYPE)
+
 
 
 def add_random_pause(signal, max_pos_size_ratio=0.3):
@@ -342,7 +343,7 @@ class CameraPoseGenerator(object):
         max_interp_consecutive_frames (int): maximum number of interpolated frames between two consecutive frames
     """
 
-    def __init__(self, height, width, max_frames=300, pause_probability=0.5,
+    def __init__(self, height, width, max_frames=300, pause_probability=0,
                  max_optical_flow_threshold=2., max_interp_consecutive_frames=20):
         self.K = np.array(
             [[width / 2, 0, width / 2], [0, height / 2, height / 2], [0, 0, 1]],
@@ -357,6 +358,9 @@ class CameraPoseGenerator(object):
             signal = add_random_pause(signal)
         rvecs = signal[:, :3]
         tvecs = signal[:, 3:]
+        rvecs = rvecs * .05
+        tvecs = tvecs * .35
+
 
         self.depth = np.random.uniform(1.0, 2.0)
         self.rvecs, self.tvecs, self.times, max_flow = interpolate_poses(
