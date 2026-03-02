@@ -360,6 +360,7 @@ class CameraPoseGenerator(object):
         tvecs = signal[:, 3:]
         rvecs = rvecs * .05
         tvecs = tvecs * .35
+        tvecs[:,0] += .08
 
 
         self.depth = np.random.uniform(1.0, 2.0)
