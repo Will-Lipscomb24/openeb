@@ -354,12 +354,6 @@ class CameraPoseGenerator(object):
 
         self.nt = np.array([0, 0, 1], dtype=DTYPE).reshape(1, 3)
 
-        if ev_params is None:
-                ev_params = {
-                    'rotational_offset': 0.0,
-                    'translational_offset': 0.0
-                }
-
         signal = generate_smooth_signal(6, max_frames).T
         if np.random.rand() < pause_probability:
             signal = add_random_pause(signal)

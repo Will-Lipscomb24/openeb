@@ -46,7 +46,7 @@ def parse_args(only_default_values=False):
     parser.add_argument('--height_width', nargs=2, default=None, type=int,
                         help="if set, scales the input image to the requested values.")
     parser.add_argument('--crop_image', action="store_true", help='crop images instead of resizing them.')
-    parser.add_argument("--no_display", dest="display", action="store_false", help='disable the graphical return.')
+    parser.add_argument("--display", default=False, help='display the graphical return.')
     parser.add_argument("--verbose", action="store_true", help='set to have the speed of the simulator in ev/s')
     parser.add_argument('-o', "--output", help="if provided, will write the events in a DAT file in the corresponding path")
     parser.add_argument('-fps', '--override_fps', default=0, type=float,
@@ -97,6 +97,7 @@ def main(args):
     pause_probability = args.pause_probability
     rot_offset = args.rotational_offset
     trans_offset = args.translational_offset
+    display = args.display
     assert os.path.exists(path), f"{path} doesn't exist!"
     assert os.path.isfile(path), f"{path} is not a file"
     start = time.time()
