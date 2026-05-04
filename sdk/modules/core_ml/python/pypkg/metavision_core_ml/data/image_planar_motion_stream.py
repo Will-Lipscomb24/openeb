@@ -45,7 +45,7 @@ class PlanarMotionStream(object):
         saturation_max_factor (float): multiplicative factor of saturated pixels (only for tiff 16 bits images. Use 1.0 to disable)
     """
 
-    def __init__(self, image_filename, height, width, max_frames=1000, rgb=False, infinite=True,
+    def __init__(self, image_filename, height, width, rot_offset, trans_offset, max_frames=1000, rgb=False, infinite=True,
                  pause_probability=0.5,
                  max_optical_flow_threshold=2., max_interp_consecutive_frames=20, crop_image=False,
                  saturation_max_factor=1.0):
@@ -55,6 +55,8 @@ class PlanarMotionStream(object):
         self.max_frames = max_frames
         self.rgb = rgb
         self.filename = image_filename
+        self.rot_offset = rot_offset
+        self.trans_offset = trans_offset
         if is_tiff_image(image_filename):
             assert saturation_max_factor >= 1.0, f"Error: saturation_max_factor should be >= 1.0 for tiff images ({saturation_max_factor})"
             img_tiff = skimage.io.imread(image_filename)
@@ -89,7 +91,7 @@ class PlanarMotionStream(object):
         self.frame_height, self.frame_width = self.frame.shape[:2]
         if self.height == -1 or self.width == -1:
             self.height, self.width = self.frame_height, self.frame_width
-        self.camera = CameraPoseGenerator(self.frame_height, self.frame_width, self.max_frames, pause_probability,
+        self.camera = CameraPoseGenerator(self.frame_height, self.frame_width, self.rot_offset, self.trans_offset, max_frames=self.max_frames, pause_probability=pause_probability,
                                           max_optical_flow_threshold=max_optical_flow_threshold,
                                           max_interp_consecutive_frames=max_interp_consecutive_frames)
         self.iter = 0

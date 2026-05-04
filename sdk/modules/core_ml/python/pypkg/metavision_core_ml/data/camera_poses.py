@@ -18,6 +18,7 @@ from __future__ import absolute_import
 
 import numpy as np
 import cv2
+import yaml
 
 from scipy.spatial.transform import Rotation as R
 from scipy.spatial.transform import Slerp
@@ -343,7 +344,7 @@ class CameraPoseGenerator(object):
         max_interp_consecutive_frames (int): maximum number of interpolated frames between two consecutive frames
     """
 
-    def __init__(self, height, width, max_frames=300, pause_probability=0,
+    def __init__(self, height, width, rot_offset, trans_offset, max_frames=300,  pause_probability=0,
                  max_optical_flow_threshold=2., max_interp_consecutive_frames=20):
         self.K = np.array(
             [[width / 2, 0, width / 2], [0, height / 2, height / 2], [0, 0, 1]],
@@ -353,14 +354,19 @@ class CameraPoseGenerator(object):
 
         self.nt = np.array([0, 0, 1], dtype=DTYPE).reshape(1, 3)
 
+        if ev_params is None:
+                ev_params = {
+                    'rotational_offset': 0.0,
+                    'translational_offset': 0.0
+                }
+
         signal = generate_smooth_signal(6, max_frames).T
         if np.random.rand() < pause_probability:
             signal = add_random_pause(signal)
         rvecs = signal[:, :3]
         tvecs = signal[:, 3:]
-        rvecs = rvecs * .05
-        tvecs = tvecs * .35
-        tvecs[:,0] += .08
+        rvecs = rvecs * rot_offset
+        tvecs = tvecs * trans_offset
 
 
         self.depth = np.random.uniform(1.0, 2.0)

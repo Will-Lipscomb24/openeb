@@ -55,7 +55,17 @@ def parse_args(only_default_values=False):
                     help="determines the number of frames that the event sim runs for.")
     parser.add_argument('--pause_probability', default=0, type=float,
                 help="probability of a pause in the event sim")
-    
+    parser.add_argument('--rotational_offset', default=0.00, type=float,
+                        help="magnitude of the rotational offset for the planar motion stream")
+    parser.add_argument('--translational_offset', default=0.00, type=float,
+                        help="magnitude of the translational offset for the planar motion stream")
+    parser.add_argument('--max_optical_flow', default=2.0, type=float,
+        help="Maximum allowable pixel displacement (optical flow) between consecutive simulation steps. "
+             "Lower values increase temporal resolution and event smoothness.")
+             
+    parser.add_argument('--max_interp_frames', default=20, type=int, # Note: Changed to int
+        help="The upper limit on sub-frame interpolation between original camera poses. "
+             "Prevents excessive memory usage during high-velocity maneuvers.")
 
     simulator_options = parser.add_argument_group('Simulator parameters')
     simulator_options.add_argument("--Cp", default="0.15", type=float,
@@ -74,6 +84,7 @@ def parse_args(only_default_values=False):
                                    help="frequency of reference value leakage")
     simulator_options.add_argument("--shot_noise_rate_hz", default=10, type=float,
                                    help="frequency for shot noise events")
+    
 
     return parser.parse_args()
 
@@ -84,11 +95,17 @@ def main(args):
     crop_image = args.crop_image
     max_frames = args.max_frames
     pause_probability = args.pause_probability
+    rot_offset = args.rotational_offset
+    trans_offset = args.translational_offset
     assert os.path.exists(path), f"{path} doesn't exist!"
     assert os.path.isfile(path), f"{path} is not a file"
     start = time.time()
     if os.path.splitext(path)[1] in [".jpg", ".JPG", ".png", ".PNG"]:
-        image_stream = PlanarMotionStream(path, height, width, max_frames=max_frames, crop_image = crop_image, pause_probability=pause_probability)
+        image_stream = PlanarMotionStream(path, height, width, rot_offset=rot_offset, 
+                                          trans_offset=trans_offset, max_frames=max_frames,
+                                            crop_image = crop_image, pause_probability=pause_probability,
+                                            max_optical_flow_threshold=args.max_optical_flow, 
+                                            max_interp_consecutive_frames=args.max_interp_frames)
     else:
         image_stream = TimedVideoStream(path, height, width, override_fps=args.override_fps)
 
