@@ -46,7 +46,7 @@ def parse_args(only_default_values=False):
     parser.add_argument('--height_width', nargs=2, default=None, type=int,
                         help="if set, scales the input image to the requested values.")
     parser.add_argument('--crop_image', action="store_true", help='crop images instead of resizing them.')
-    parser.add_argument("--display", default=False, help='display the graphical return.')
+    parser.add_argument("--display", action="store_true", help='display the graphical return.')
     parser.add_argument("--verbose", action="store_true", help='set to have the speed of the simulator in ev/s')
     parser.add_argument('-o', "--output", help="if provided, will write the events in a DAT file in the corresponding path")
     parser.add_argument('-fps', '--override_fps', default=0, type=float,
@@ -118,7 +118,7 @@ def main(args):
     simu = EventSimulator(height, width, args.Cp, args.Cn, args.refractory_period, cutoff_hz=args.cutoff_hz,
                           sigma_threshold=args.sigma_threshold, shot_noise_rate_hz=args.shot_noise_rate_hz)
 
-    if args.display:
+    if display:
         cv2.namedWindow('events', cv2.WINDOW_NORMAL)
         cv2.namedWindow('image', cv2.WINDOW_NORMAL)
 
